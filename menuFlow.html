@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MenuFlow: Instant WhatsApp Menu Sharing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f7fafc; }
+        .hero-bg { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .feature-card { transition: all 0.3s ease; }
+        .feature-card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1); }
+        .section-header { position: relative; padding-bottom: 1rem; }
+        .section-header::after { content: ''; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 80px; height: 4px; background-color: #059669; border-radius: 2px; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- Navigation -->
+        <nav class="bg-white shadow-md sticky top-0 z-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex-shrink-0">
+                        <span class="text-2xl font-extrabold text-green-600">MenuFlow</span>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <a href="#features" class="text-gray-600 hover:text-green-600 font-medium">Features</a>
+                        <a href="#pricing" class="text-gray-600 hover:text-green-600 font-medium">Pricing</a>
+                        <button id="google-login-btn-nav" class="bg-green-600 text-white px-4 py-2 rounded-full font-semibold hover:bg-green-700 transition duration-300 shadow-lg">
+                            Login
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <header class="hero-bg py-24 text-white">
+            <div class="max-w-6xl mx-auto px-4 text-center">
+                <h1 class="text-5xl md:text-6xl font-extrabold mb-4 leading-tight">
+                    Publish Your Daily Menu in Seconds. Share via WhatsApp.
+                </h1>
+                <p class="text-xl md:text-2xl mb-8 font-light max-w-3xl mx-auto">
+                    The simplest way for restaurants, cafes, and pop-ups to manage and distribute daily specials to customers instantly.
+                </p>
+                <div class="space-x-4">
+                    <button id="google-login-btn-hero" class="bg-yellow-400 text-gray-900 px-8 py-3 rounded-full text-lg font-bold hover:bg-yellow-300 transition duration-300 shadow-xl">
+                        Start Managing Your Menu Now
+                    </button>
+                    <a href="#features" class="bg-white bg-opacity-20 text-white px-8 py-3 rounded-full text-lg font-bold hover:bg-opacity-30 transition duration-300">
+                        Learn More
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Features Section -->
+        <section id="features" class="py-20 bg-white">
+            <div class="max-w-7xl mx-auto px-4">
+                <h2 class="text-4xl font-extrabold text-center text-gray-800 section-header mb-12">Key Features</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="feature-card p-6 bg-white rounded-xl shadow-lg border border-gray-100">
+                        <div class="text-3xl text-green-600 mb-4">🔗</div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Instant Sharing</h3>
+                        <p class="text-gray-600">Generate a unique, permanent link for your menu that updates instantly when you make changes. Perfect for WhatsApp or social media bios.</p>
+                    </div>
+                    <div class="feature-card p-6 bg-white rounded-xl shadow-lg border border-gray-100">
+                        <div class="text-3xl text-green-600 mb-4">🔒</div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Google Secure Login</h3>
+                        <p class="text-gray-600">Secure access for your team using Google Sign-in. No forgotten passwords or complicated setup. Only authorized personnel can edit the menu.</p>
+                    </div>
+                    <div class="feature-card p-6 bg-white rounded-xl shadow-lg border border-gray-100">
+                        <div class="text-3xl text-green-600 mb-4">📱</div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Print & Download</h3>
+                        <p class="text-gray-600">Customers can easily download the menu as a clean PDF or print it directly from the viewer page with a single click.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Pricing Section -->
+        <section id="pricing" class="py-20 bg-gray-50">
+            <div class="max-w-7xl mx-auto px-4">
+                <h2 class="text-4xl font-extrabold text-center text-gray-800 section-header mb-12">Simple Pricing</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    
+                    <!-- Free Tier -->
+                    <div class="p-8 bg-white rounded-xl shadow-lg border-2 border-green-500 feature-card">
+                        <h3 class="text-2xl font-extrabold text-green-600 mb-2">Free Plan</h3>
+                        <p class="text-sm text-gray-500 mb-4">Great for testing and small operations.</p>
+                        <p class="text-4xl font-extrabold mb-6">$0<span class="text-xl font-medium text-gray-500">/month</span></p>
+                        <ul class="space-y-3 text-gray-700 mb-8">
+                            <li class="flex items-center"><span class="text-green-500 mr-2">✓</span> Single Menu</li>
+                            <li class="flex items-center"><span class="text-green-500 mr-2">✓</span> Unlimited Views</li>
+                            <li class="flex items-center"><span class="text-green-500 mr-2">✓</span> Basic WhatsApp Sharing</li>
+                            <li class="flex items-center"><span class="text-red-500 mr-2">✗</span> Priority Support</li>
+                        </ul>
+                        <button class="w-full py-3 bg-gray-200 text-gray-700 font-bold rounded-lg hover:bg-gray-300 transition duration-300">
+                            Current Plan
+                        </button>
+                    </div>
+                    
+                    <!-- Paid Tier 1: Standard -->
+                    <div class="p-8 bg-white rounded-xl shadow-xl border border-gray-100 feature-card">
+                        <h3 class="text-2xl font-extrabold text-gray-800 mb-2">Standard</h3>
+                        <p class="text-sm text-gray-500 mb-4">Best for growing businesses.</p>
+                        <p class="text-4xl font-extrabold mb-6">$15<span class="text-xl font-medium text-gray-500">/month</span></p>
+                        <ul class="space-y-3 text-gray-700 mb-8">
+                            <li class="flex items-center"><span class="text-green-500 mr-2">✓</span> **Everything in Free**</li>
+                            <li class="flex items-center"><span class="text-green-500 mr-2">✓</span> Menu Analytics</li>
+                            <li class="flex items-center"><span class="text-green-500 mr-2">✓</span> Custom Branding</li>
+                            <li class="flex items-center"><span class="text-green-500 mr-2">✓</span> Dedicated Menu URL</li>
+                        </ul>
+                        <button id="paypal-checkout-btn" class="w-full py-3 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 transition duration-300 shadow-md">
+                            Checkout with PayPal (Simulated)
+                        </button>
+                    </div>
+                    
+                    <!-- Paid Tier 2: Premium -->
+                    <div class="p-8 bg-white rounded-xl shadow-xl border border-gray-100 feature-card">
+                        <h3 class="text-2xl font-extrabold text-gray-800 mb-2">Premium</h3>
+                        <p class="text-sm text-gray-500 mb-4">For multi-location or high-volume kitchens.</p>
+                        <p class="text-4xl font-extrabold mb-6">$49<span class="text-xl font-medium text-gray-500">/month</span></p>
+                        <ul class="space-y-3 text-gray-700 mb-8">
+                            <li class="flex items-center"><span class="text-green-500 mr-2">✓</span> **Everything in Standard**</li>
+                            <li class="flex items-center"><span class="text-green-500 mr-2">✓</span> Multi-Location Support</li>
+                            <li class="flex items-center"><span class="text-green-500 mr-2">✓</span> API Access</li>
+                            <li class="flex items-center"><span class="text-green-500 mr-2">✓</span> Priority 24/7 Support</li>
+                        </ul>
+                        <button id="paystack-checkout-btn" class="w-full py-3 bg-red-600 text-white font-bold rounded-lg hover:bg-red-700 transition duration-300 shadow-md">
+                            Checkout with Paystack (Simulated)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bg-gray-800 text-white py-10">
+            <div class="max-w-7xl mx-auto px-4 text-center">
+                <p>&copy; 2024 MenuFlow. All rights reserved.</p>
+                <p class="text-sm text-gray-400 mt-2">Built with Firebase and a focus on simplicity.</p>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- Firebase Initialization and Google Auth Script -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+        // Global variables provided by the environment
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        
+        const googleLoginHandler = async () => {
+            const provider = new GoogleAuthProvider();
+            try {
+                const result = await signInWithPopup(auth, provider);
+                // User signed in successfully
+                console.log("Google Sign-in successful:", result.user.displayName);
+                // In a real app, you would redirect the user to the AdminDashboard.jsx page here.
+                alert("Login successful! Redirecting to Admin Dashboard (simulated).");
+            } catch (error) {
+                console.error("Google Sign-in error:", error.code, error.message);
+                alert("Login failed. Check console for details.");
+            }
+        };
+
+        // Attach listeners to buttons
+        document.getElementById('google-login-btn-nav').addEventListener('click', googleLoginHandler);
+        document.getElementById('google-login-btn-hero').addEventListener('click', googleLoginHandler);
+
+        // Simulated Checkout Handlers
+        document.getElementById('paypal-checkout-btn').addEventListener('click', () => {
+            alert("PayPal Checkout initiated (Simulation). A real integration would redirect you to PayPal.");
+        });
+
+        document.getElementById('paystack-checkout-btn').addEventListener('click', () => {
+            alert("Paystack Checkout initiated (Simulation). A real integration would open the Paystack payment gateway.");
+        });
+
+        // Check auth status on load to update UI (optional)
+        onAuthStateChanged(auth, (user) => {
+            const navBtn = document.getElementById('google-login-btn-nav');
+            const heroBtn = document.getElementById('google-login-btn-hero');
+            if (user) {
+                if (navBtn) navBtn.textContent = `Welcome, ${user.displayName.split(' ')[0]}`;
+                if (heroBtn) heroBtn.textContent = `Go to Admin Dashboard`;
+                navBtn.removeEventListener('click', googleLoginHandler);
+                heroBtn.removeEventListener('click', googleLoginHandler);
+                // The actual redirect to Admin Dashboard would happen here or in the login handler.
+            }
+        });
+
+    </script>
+</body>
+</html>

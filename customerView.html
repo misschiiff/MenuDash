@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Today's Menu - Gemini Kitchen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f0fdf4; }
+        
+        /* CSS for Print View (PDF Generation) */
+        @media print {
+            /* Hide sharing buttons and footer in the print view */
+            .no-print { display: none !important; }
+            body { background-color: #fff !important; }
+            .menu-export-area {
+                display: block !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            .page-break { page-break-before: always; }
+        }
+    </style>
+</head>
+<body>
+    <div id="app" class="p-4 md:p-8">
+        <div class="w-full max-w-4xl mx-auto">
+            <div id="menu-export-area" class="bg-white p-6 md:p-10 rounded-xl shadow-2xl border border-gray-200">
+                <div class="text-center mb-8 border-b pb-4">
+                    <h1 class="text-4xl md:text-5xl font-extrabold text-gray-800 tracking-tight text-green-700">Gemini Kitchen</h1>
+                    <p class="text-xl md:text-2xl font-medium text-gray-600 mt-2">Today's Daily Menu</p>
+                    <p id="loading-indicator" class="text-base text-gray-500 mt-4">Loading the freshest menu...</p>
+                </div>
+
+                <div id="menu-content">
+                    <!-- Menu items will be rendered here -->
+                </div>
+            </div>
+
+            <!-- Interactive/Download Buttons (Hidden in print mode) -->
+            <div class="no-print mt-8 p-6 bg-white rounded-xl shadow-lg border border-gray-100">
+                <h3 class="text-xl font-bold text-gray-700 mb-4">Share & Download</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <button 
+                        id="whatsapp-share-btn"
+                        class="p-4 flex items-center justify-center bg-green-500 text-white font-bold rounded-lg hover:bg-green-600 transition duration-200 shadow-md disabled:bg-gray-400"
+                        disabled
+                    >
+                        <svg class="w-6 h-6 mr-2" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12.001 2.001C6.486 2.001 2 6.486 2 12.001c0 5.163 3.782 9.444 8.706 9.997l.07.002h2.449c4.924-.553 8.706-4.834 8.706-9.999 0-5.515-4.486-10-10-10zm4.562 14.88c-.64.908-1.528 1.432-2.33 1.432-1.077 0-2.327-.552-3.79-1.956-.513-.505-.98-1.144-1.393-1.87-.27-.47-.193-1.04.183-1.343l.797-.648c.328-.266.797-.247 1.107.042l1.624 1.55c.29.277.72.33 1.05.132l1.795-1.077c.33-.198.74-.15 1.01.12l.745.72c.328.316.35.845.06 1.258zM12 4c4.418 0 8 3.582 8 8s-3.582 8-8 8-8-3.582-8-8 3.582-8 8-8z"/></svg>
+                        Share Menu on WhatsApp
+                    </button>
+                    <button 
+                        onclick="window.print()"
+                        class="p-4 flex items-center justify-center bg-blue-500 text-white font-bold rounded-lg hover:bg-blue-600 transition duration-200 shadow-md"
+                    >
+                        <svg class="w-6 h-6 mr-2" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M5 2a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7.414A2 2 0 0015.414 6L12 2.586A2 2 0 0010.586 2H5zm2 8a1 1 0 011-1h6a1 1 0 110 2H8a1 1 0 01-1-1zm0 3a1 1 0 011-1h6a1 1 0 110 2H8a1 1 0 01-1-1zm0 3a1 1 0 011-1h6a1 1 0 110 2H8a1 1 0 01-1-1z" clip-rule="evenodd"></path></svg>
+                        Download PDF (Print)
+                    </button>
+                    <a 
+                        href="/path-to-admin-login" 
+                        class="p-4 flex items-center justify-center bg-gray-200 text-gray-700 font-bold rounded-lg hover:bg-gray-300 transition duration-200 shadow-md"
+                    >
+                        Admin Login
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Firebase and Application Script -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        // ADDED signInWithCustomToken to imports
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, query, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global variables provided by the environment
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        
+        const PUBLIC_MENU_COLLECTION = `artifacts/${appId}/public/data/menus`;
+        const currentUrl = window.location.href.split('?')[0];
+
+        let db;
+        let auth;
+        let currentMenuItems = [];
+
+        // UI elements
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const menuContent = document.getElementById('menu-content');
+        const whatsappBtn = document.getElementById('whatsapp-share-btn');
+
+        // Helper function to render the menu
+        const renderMenu = (items) => {
+            menuContent.innerHTML = '';
+            currentMenuItems = items;
+
+            if (items.length === 0) {
+                menuContent.innerHTML = `<p class="text-center text-gray-500 p-10 bg-gray-50 rounded-lg">
+                    Menu is currently empty or not yet published!
+                </p>`;
+                whatsappBtn.disabled = true;
+                return;
+            }
+
+            whatsappBtn.disabled = false;
+            
+            // Categories for display order
+            const categories = ['Main', 'Starter', 'Dessert', 'Drink', 'Special', 'Other'];
+            
+            const groupedItems = categories.reduce((acc, cat) => {
+                // If the item category is not one of the predefined ones, group it under 'Other'
+                acc[cat] = items.filter(item => (categories.includes(item.category) ? item.category === cat : cat === 'Other'));
+                return acc;
+            }, {});
+            
+            // Render the categories in the defined order
+            categories.forEach(cat => {
+                const itemsToRender = groupedItems[cat] || [];
+
+                if (itemsToRender.length > 0) {
+                    const categoryHtml = `
+                        <div class="mb-8">
+                            <h2 class="text-3xl font-bold text-green-700 border-b-4 border-green-200 pb-2 mb-4">${cat}</h2>
+                            <div class="space-y-4">
+                                ${itemsToRender.map(item => `
+                                    <div class="p-4 bg-gray-50 rounded-xl shadow-sm border border-gray-100 transition duration-150 hover:shadow-md">
+                                        <div class="flex justify-between items-start">
+                                            <p class="text-xl font-semibold text-gray-800">${item.name}</p>
+                                            <!-- Item price is assumed to be a fixed-point string from the Admin Dashboard -->
+                                            <p class="text-xl font-extrabold text-green-600 ml-4">$${item.price}</p>
+                                        </div>
+                                        ${item.description ? `<p class="text-sm text-gray-500 mt-1 italic">${item.description}</p>` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                    menuContent.insertAdjacentHTML('beforeend', categoryHtml);
+                }
+            });
+        };
+
+        // WhatsApp Share Handler
+        const handleShare = () => {
+            if (currentMenuItems.length === 0) return;
+
+            let shareText = "🔥 Today's Menu: Gemini Kitchen 🔥\n\n";
+            
+            // Categories for display order
+            const categories = ['Main', 'Starter', 'Dessert', 'Drink', 'Special', 'Other'];
+            
+            const groupedItems = categories.reduce((acc, cat) => {
+                acc[cat] = currentMenuItems.filter(item => (categories.includes(item.category) ? item.category === cat : cat === 'Other'));
+                return acc;
+            }, {});
+
+            categories.forEach(cat => {
+                const items = groupedItems[cat];
+                if (items && items.length > 0) {
+                    shareText += `*--- ${cat} ---*\n`;
+                    items.forEach(item => {
+                        shareText += `• ${item.name} ($${item.price})\n`;
+                        if (item.description) {
+                            shareText += `  (${item.description})\n`;
+                        }
+                    });
+                    shareText += '\n';
+                }
+            });
+
+            shareText += `🔗 View the full menu here: ${currentUrl}`;
+            
+            const encodedText = encodeURIComponent(shareText);
+            const waLink = `https://wa.me/?text=${encodedText}`;
+
+            window.open(waLink, '_blank');
+        };
+
+        // Function to set up the real-time listener after authentication
+        const attachMenuListener = () => {
+             const menuCollectionRef = collection(db, PUBLIC_MENU_COLLECTION);
+             const q = query(menuCollectionRef);
+
+             onSnapshot(q, (snapshot) => {
+                 loadingIndicator.textContent = 'Last updated in real-time.';
+                 
+                 const items = snapshot.docs.map(doc => ({
+                     id: doc.id,
+                     ...doc.data(),
+                     price: doc.data().price || '0.00' 
+                 }));
+                 
+                 renderMenu(items);
+             }, (e) => {
+                 console.error("Error listening to menu updates:", e);
+                 // Provide a user-friendly error message on the page
+                 loadingIndicator.textContent = 'Failed to load menu. Access might be restricted.';
+                 whatsappBtn.disabled = true;
+             });
+
+             whatsappBtn.addEventListener('click', handleShare);
+        }
+
+        // Initialize Firebase and set up listeners
+        const initApp = async () => {
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                
+                // FIX: Use initial auth token if available, otherwise sign in anonymously, 
+                // ensuring a proper authenticated user exists before trying to read public data.
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                // Attach listener only after authentication is complete
+                attachMenuListener();
+
+            } catch (e) {
+                console.error("Initialization error:", e);
+                loadingIndicator.textContent = 'Critical Error: App failed to initialize.';
+                whatsappBtn.disabled = true;
+            }
+        };
+
+        initApp();
+    </script>
+</body>
+</html>

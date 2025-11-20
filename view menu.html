@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Menu Flow Simulation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles to mimic a chat/flow interface and enhance mobile design */
+        body {
+            background-color: #f0f2f5; /* Light grey chat background */
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 1rem;
+            min-height: 100vh;
+        }
+        #chat-window {
+            background-color: #ffffff; /* White chat bubble/app area */
+            width: 100%;
+            max-width: 400px; /* Standard phone width */
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-top: 2rem;
+        }
+        .flow-header {
+            background-color: #075E54; /* WhatsApp brand green */
+            color: white;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 600;
+        }
+        .flow-screen {
+            padding: 1.5rem;
+        }
+        .flow-button {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.75rem;
+            border-radius: 8px;
+            background-color: #008069; /* Interactive button green */
+            color: white;
+            font-weight: 500;
+            transition: background-color 0.15s;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        .flow-button:hover {
+            background-color: #054f42;
+        }
+        .selection-list-item {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e5e7eb;
+            cursor: pointer;
+            transition: background-color 0.1s;
+        }
+        .selection-list-item:hover {
+            background-color: #f9fafb;
+        }
+        .selection-list-item:last-child {
+            border-bottom: none;
+        }
+        .back-button {
+            color: #008069;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1rem;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="chat-window">
+        <div class="flow-header">
+            <span>Flow: Order Menu</span>
+            <span id="close-button" class="cursor-pointer text-xl">&times;</span>
+        </div>
+
+        <div id="flow-container" class="flow-screen">
+            <!-- Flow content will be rendered here -->
+            <p class="text-gray-500 italic text-center">Loading Menu...</p>
+        </div>
+    </div>
+
+    <script>
+        // --- Firebase/Auth/API Setup (Not used for this static simulation, but kept for context) ---
+        // const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        // const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        // ... (standard Firebase imports and setup)
+
+        // --- Simulated WhatsApp Flow Definition (JSON) ---
+        // This is what you would define in the WhatsApp Business Manager or via API
+        const flowDefinition = {
+            screens: {
+                "welcome_screen": {
+                    title: "Welcome to Gemini Eats!",
+                    body: "What delicious item can we prepare for you today?",
+                    elements: [
+                        { type: "button", label: "View Our Menu", target: "main_menu" },
+                        { type: "button", label: "Contact Support", target: "contact_screen" }
+                    ]
+                },
+                "main_menu": {
+                    title: "Restaurant Menu",
+                    body: "Select a category to browse our items.",
+                    elements: [
+                        { type: "list", label: "Appetizers", data: ["Spring Rolls", "Garlic Bread", "Mozzarella Sticks"] },
+                        { type: "list", label: "Main Courses", data: ["Steak Frites", "Salmon Fillet", "Veggie Pasta"] },
+                        { type: "list", label: "Drinks", data: ["Soda", "Water", "Fresh Juice"] }
+                    ]
+                },
+                "contact_screen": {
+                    title: "Contact Information",
+                    body: "You can reach our manager, Jane Doe, at:",
+                    elements: [
+                        { type: "text", content: "Phone: (555) 123-4567" },
+                        { type: "text", content: "Email: support@geminieats.com" }
+                    ]
+                },
+                "order_confirmation": {
+                    title: "Order Submitted",
+                    body: "Thank you! Your order for: [ITEM] has been placed. We'll send a WhatsApp confirmation shortly.",
+                    elements: [
+                        { type: "button", label: "Start New Order", target: "welcome_screen" }
+                    ]
+                }
+            }
+        };
+
+        let currentScreenId = "welcome_screen";
+        let lastScreenId = null;
+        const flowContainer = document.getElementById('flow-container');
+        const closeButton = document.getElementById('close-button');
+
+        // State to hold dynamic information (like the selected item)
+        const flowState = {
+            selectedItem: null,
+            previousScreen: "welcome_screen"
+        };
+
+        // Utility to escape HTML
+        function escapeHTML(str) {
+            return str.replace(/[&<>"']/g, function(m) {
+                return {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#039;'
+                }[m];
+            });
+        }
+
+        // Function to render a specific screen based on its ID
+        function renderFlowScreen(screenId) {
+            const screen = flowDefinition.screens[screenId];
+            if (!screen) {
+                flowContainer.innerHTML = '<p class="text-red-500">Error: Screen not found.</p>';
+                return;
+            }
+
+            let html = `<h2 class="text-2xl font-bold mb-4 text-gray-800">${escapeHTML(screen.title)}</h2>`;
+            
+            // Replace placeholder in body text
+            let bodyText = screen.body;
+            if (screenId === "order_confirmation" && flowState.selectedItem) {
+                bodyText = bodyText.replace("[ITEM]", `**${escapeHTML(flowState.selectedItem)}**`);
+            }
+            html += `<p class="text-gray-600 mb-6">${bodyText.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</p>`;
+
+            screen.elements.forEach(element => {
+                const safeLabel = escapeHTML(element.label || element.content);
+
+                if (element.type === "button") {
+                    html += `<button class="flow-button" data-target="${element.target}">${safeLabel}</button>`;
+                } else if (element.type === "list") {
+                    html += `<div class="mb-4">
+                                <h3 class="text-lg font-semibold mb-2 text-gray-700">${safeLabel}</h3>
+                                <div class="bg-gray-50 border border-gray-200 rounded-lg p-2">`;
+                    element.data.forEach(item => {
+                        html += `<div class="selection-list-item" data-item="${escapeHTML(item)}">
+                                    <span class="font-medium">${escapeHTML(item)}</span>
+                                    <span class="text-sm text-gray-500 float-right">Tap to Order</span>
+                                </div>`;
+                    });
+                    html += `</div></div>`;
+                } else if (element.type === "text") {
+                    html += `<p class="text-gray-700 mb-2">${safeLabel}</p>`;
+                }
+            });
+
+            // Add back button logic
+            if (screenId !== "welcome_screen") {
+                html += `<div class="back-button" onclick="goBack()">&#8592; Back</div>`;
+            }
+
+            flowContainer.innerHTML = html;
+            
+            // Re-attach event listeners after DOM update
+            attachEventListeners();
+        }
+
+        function goBack() {
+            if (flowState.previousScreen) {
+                const prev = flowState.previousScreen;
+                // Temporarily store current screen as the previous for the back action
+                // The actual 'previousScreen' state is updated in navigateToScreen
+                flowState.previousScreen = currentScreenId;
+                navigateToScreen(prev, false);
+            }
+        }
+
+        function navigateToScreen(targetId, updateHistory = true) {
+            if (updateHistory) {
+                flowState.previousScreen = currentScreenId;
+            }
+            currentScreenId = targetId;
+            renderFlowScreen(currentScreenId);
+        }
+
+        function handleItemSelection(item) {
+            flowState.selectedItem = item;
+            navigateToScreen("order_confirmation");
+        }
+
+        function attachEventListeners() {
+            // Button handlers
+            flowContainer.querySelectorAll('.flow-button').forEach(button => {
+                button.onclick = (e) => {
+                    const target = e.currentTarget.getAttribute('data-target');
+                    navigateToScreen(target);
+                };
+            });
+
+            // List item handlers
+            flowContainer.querySelectorAll('.selection-list-item').forEach(item => {
+                item.onclick = (e) => {
+                    const selectedItem = e.currentTarget.getAttribute('data-item');
+                    // In a real flow, this would send an event to the backend.
+                    console.log(`User selected item: ${selectedItem}`);
+                    handleItemSelection(selectedItem);
+                };
+            });
+        }
+
+        closeButton.onclick = () => {
+            alert('Flow Closed. In a real scenario, the chat bot would now receive the final data (or nothing, if closed early).');
+            // Reset state to initial screen
+            currentScreenId = "welcome_screen";
+            flowState.selectedItem = null;
+            renderFlowScreen(currentScreenId);
+        }
+
+        // Initialize the flow view
+        window.onload = () => {
+            renderFlowScreen("welcome_screen");
+        };
+
+    </script>
+</body>
+</html>
